@@ -105,6 +105,7 @@ class AppSettingDefs {
   static const subtitlesEnabled = PlayerSettingDefs.subtitlesEnabled;
   static const subtitleSpeakerHighlighting = PlayerSettingDefs.subtitleSpeakerHighlighting;
   static const subtitleReadAlong = PlayerSettingDefs.subtitleReadAlong;
+  static const subtitleFontSizeMultiplier = PlayerSettingDefs.subtitleFontSizeMultiplier;
 
   static const shakeToResetSleepTimer = PlayerSettingDefs.shakeToResetSleepTimer;
   static const shakeToRewind = PlayerSettingDefs.shakeToRewind;

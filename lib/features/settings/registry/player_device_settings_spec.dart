@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yaabsa/components/settings/settings_switch_tile.dart';
 import 'package:yaabsa/features/settings/model/setting_definition.dart';
@@ -45,6 +46,24 @@ SettingsPageSpec buildPlayerSubtitlesPage() {
             description: (ctx) => ctx.l10n.settingEnableReadAlongDescription,
             keywords: (l10n) => <String>[l10n.playerComponentSubtitles, 'subtitles', 'read along', 'karaoke'],
             definition: AppSettingDefs.subtitleReadAlong,
+          ),
+          SettingsSliderEntry<double>(
+            id: 'subtitle_font_size',
+            title: (ctx) => ctx.l10n.settingSubtitleFontSize,
+            description: (ctx) => ctx.l10n.settingSubtitleFontSizeDescription,
+            keywords: (l10n) => <String>[
+              l10n.playerComponentSubtitles,
+              'subtitles',
+              'captions',
+              'font size',
+              'text size',
+            ],
+            definition: AppSettingDefs.subtitleFontSizeMultiplier,
+            values: const <double>[0.75, 0.9, 1.0, 1.15, 1.3, 1.5, 1.75, 2.0],
+            labelForValue: (ctx, value) {
+              final formatter = NumberFormat.percentPattern(ctx.l10n.localeName)..maximumFractionDigits = 0;
+              return formatter.format(value);
+            },
           ),
         ],
       ),

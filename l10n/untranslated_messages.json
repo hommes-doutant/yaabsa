@@ -1,1 +1,11 @@
-{}
+{
+  "de": [
+    "settingSubtitleFontSize",
+    "settingSubtitleFontSizeDescription"
+  ],
+
+  "it": [
+    "settingSubtitleFontSize",
+    "settingSubtitleFontSizeDescription"
+  ]
+}

@@ -11,6 +11,7 @@ class PlayerSubtitleCuePresentation extends StatelessWidget {
     required this.readAlongEnabled,
     this.compact = false,
     this.accentColor,
+    this.fontScale = 1.0,
   });
 
   final ParsedSubtitleDocument document;
@@ -19,15 +20,22 @@ class PlayerSubtitleCuePresentation extends StatelessWidget {
   final bool readAlongEnabled;
   final bool compact;
   final Color? accentColor;
+  final double fontScale;
 
   @override
   Widget build(BuildContext context) {
     final cue = document.cues[cueIndex];
     final colorScheme = Theme.of(context).colorScheme;
     final highlightColor = accentColor ?? colorScheme.primary;
-    final currentCueStyle = (compact ? Theme.of(context).textTheme.bodyMedium : Theme.of(context).textTheme.bodyLarge)
-        ?.copyWith(height: 1.35);
-    final baseStyle = currentCueStyle ?? const TextStyle(fontSize: 16, height: 1.35);
+    final rawStyle = compact
+        ? Theme.of(context).textTheme.bodyMedium
+        : Theme.of(context).textTheme.bodyLarge;
+    final scale = fontScale.clamp(0.75, 2.0);
+    final baseFontSize = rawStyle?.fontSize ?? (compact ? 14.0 : 16.0);
+    final baseStyle = (rawStyle ?? const TextStyle()).copyWith(
+      fontSize: baseFontSize * scale,
+      height: 1.35,
+    );
     final activeStyle = baseStyle.copyWith(
       color: highlightColor,
       backgroundColor: highlightColor.withValues(alpha: 0.18),

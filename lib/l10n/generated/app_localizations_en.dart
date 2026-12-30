@@ -16,6 +16,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionClose => 'Close';
 
   @override
+  String get settingSubtitleFontSize => 'Subtitle text size';
+
+  @override
+  String get settingSubtitleFontSizeDescription => 'Adjust the size of subtitles shown in the player';
+
+  @override
   String get actionSave => 'Save';
 
   @override

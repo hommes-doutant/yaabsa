@@ -2,7 +2,8 @@ import 'package:yaabsa/util/subtitles/subtitle_presentation_updates.dart';
 
 import 'dart:collection';
 import 'dart:math';
-
+import 'package:yaabsa/features/settings/model/setting_definition.dart';
+import 'package:yaabsa/features/settings/model/setting_definitions.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:yaabsa/database/settings_manager.dart';
@@ -60,11 +61,16 @@ class _SubtitleReadingModeViewState extends ConsumerState<SubtitleReadingModeVie
       SettingKeys.subtitlesEnabled,
       defaultValue: defaultSettings[SettingKeys.subtitlesEnabled] as bool? ?? false,
     );
-    final readAlongEnabled = watchUserSetting<bool>(
+final readAlongEnabled = watchUserSetting<bool>(
       ref,
       userId,
       SettingKeys.subtitleReadAlong,
       defaultValue: defaultSettings[SettingKeys.subtitleReadAlong] as bool? ?? true,
+    );
+    final fontScale = watchSettingDefinition<double>(
+      ref,
+      AppSettingDefs.subtitleFontSizeMultiplier,
+      userId: userId,
     );
     if (!subtitlesEnabled) {
       return Center(child: Text(context.l10n.statusSubtitlesDisabled));
@@ -134,12 +140,13 @@ class _SubtitleReadingModeViewState extends ConsumerState<SubtitleReadingModeVie
                 _pruneParagraphKeys(renderStartParagraphIndex, renderEndParagraphIndex);
                 _scheduleParagraphCentering(paragraphIndex: activeParagraphIndex);
 
-                return _ParagraphScroller(
+return _ParagraphScroller(
                   scrollController: _scrollController,
                   paragraphs: paragraphLayout.paragraphs,
                   document: document,
                   currentPosition: position,
                   readAlongEnabled: readAlongEnabled,
+                  fontScale: fontScale,
                   activeCueIndex: cueIndex,
                   activeParagraphIndex: activeParagraphIndex,
                   renderStartParagraphIndex: renderStartParagraphIndex,
@@ -276,6 +283,7 @@ class _ParagraphScroller extends StatelessWidget {
     required this.document,
     required this.currentPosition,
     required this.readAlongEnabled,
+    this.fontScale = 1.0,
     required this.activeCueIndex,
     required this.activeParagraphIndex,
     required this.renderStartParagraphIndex,
@@ -288,6 +296,7 @@ class _ParagraphScroller extends StatelessWidget {
   final ParsedSubtitleDocument document;
   final Duration currentPosition;
   final bool readAlongEnabled;
+  final double fontScale;
   final int activeCueIndex;
   final int activeParagraphIndex;
   final int renderStartParagraphIndex;
@@ -297,8 +306,13 @@ class _ParagraphScroller extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final visibleParagraphCount = max(0, renderEndParagraphIndex - renderStartParagraphIndex + 1);
-    final baseTextStyle =
-        Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.52) ?? const TextStyle(fontSize: 16, height: 1.52);
+    final rawStyle = Theme.of(context).textTheme.bodyLarge;
+    final scale = fontScale.clamp(0.75, 2.0);
+    final baseFontSize = rawStyle?.fontSize ?? 16.0;
+    final baseTextStyle = (rawStyle ?? const TextStyle()).copyWith(
+      fontSize: baseFontSize * scale,
+      height: 1.52,
+    );
     final colorScheme = Theme.of(context).colorScheme;
     final inactiveParagraphStyle = baseTextStyle.copyWith(color: colorScheme.onSurfaceVariant.withValues(alpha: 0.72));
     final inactiveCueStyle = baseTextStyle.copyWith(color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8));

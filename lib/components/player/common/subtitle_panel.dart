@@ -10,6 +10,8 @@ import 'package:yaabsa/screens/player/subtitle_reading_mode.dart';
 import 'package:yaabsa/util/globals.dart';
 import 'package:yaabsa/util/setting_key.dart';
 import 'package:yaabsa/util/subtitles/subtitle_loader.dart';
+import 'package:yaabsa/features/settings/model/setting_definition.dart';
+import 'package:yaabsa/features/settings/model/setting_definitions.dart';
 
 class SubtitlePanel extends ConsumerWidget {
   const SubtitlePanel({super.key, this.compact = false, this.openContinuousModeOnTap = true});
@@ -31,7 +33,11 @@ class SubtitlePanel extends ConsumerWidget {
     if (!subtitlesEnabled) {
       return const SizedBox.shrink();
     }
-
+    final fontScale = watchSettingDefinition<double>(
+      ref,
+      AppSettingDefs.subtitleFontSizeMultiplier,
+      userId: userId,
+    );
     final speakerHighlightingEnabled = watchUserSetting<bool>(
       ref,
       userId,
@@ -105,13 +111,14 @@ class SubtitlePanel extends ConsumerWidget {
                         ? _speakerColorFor(cue.speaker!, Theme.of(context).colorScheme)
                         : null;
 
-                    final panelChild = PlayerSubtitleCuePresentation(
+final panelChild = PlayerSubtitleCuePresentation(
                       document: document,
                       cueIndex: cueIndex,
                       currentPosition: position,
                       readAlongEnabled: canReadAlong,
                       compact: compact,
                       accentColor: accentColor,
+                      fontScale: fontScale,
                     );
 
                     if (!openContinuousModeOnTap) {

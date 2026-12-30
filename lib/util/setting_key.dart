@@ -162,6 +162,8 @@ class SettingKeys {
   static const String subtitlesEnabled = 'subtitles_enabled';
   static const String subtitleSpeakerHighlighting = 'subtitle_speaker_highlighting';
   static const String subtitleReadAlong = 'subtitle_read_along';
+  static const subtitleFontSizeMultiplier = 'subtitleFontSizeMultiplier';
+
   static const String checkForServerUpdates = 'check_for_server_updates';
   static const String dismissedUpdateServerVersion = 'dismissed_update_server_version';
   static const String latestServerVersion = 'latest_server_version';
@@ -367,6 +369,7 @@ final defaultSettings = {
   SettingKeys.subtitlesEnabled: false,
   SettingKeys.subtitleSpeakerHighlighting: true,
   SettingKeys.subtitleReadAlong: true,
+  SettingKeys.subtitleFontSizeMultiplier: 1.0,
   SettingKeys.checkForServerUpdates: false,
   SettingKeys.latestServerVersion: '',
   SettingKeys.nextServerVersionCheckAllowed: 0,

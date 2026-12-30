@@ -55,3 +55,23 @@ AGENTS.md
 /web/sqlite3.wasm
 .github/images/**.png
 internal/
+
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+
+## Custom
+# Google API key and other resources
+GoogleService-Info.plist
+google-services.json
+# Plugins (already resolved through pubspec.yaml)
+.flutter-plugins
+download.txt
+build_errors.txt
+push-release.sh
+sandbox/
+export/
+android/build/

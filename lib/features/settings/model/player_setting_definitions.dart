@@ -405,7 +405,11 @@ class PlayerSettingDefs {
     scope: SettingScope.account,
     defaultValue: true,
   );
-
+static const subtitleFontSizeMultiplier = SettingDefinition<double>(
+    key: SettingKeys.subtitleFontSizeMultiplier,
+    scope: SettingScope.account,
+    defaultValue: 1.0,
+  );
   static const shakeToResetSleepTimer = SettingDefinition<bool>(
     key: SettingKeys.shakeToResetSleepTimer,
     scope: SettingScope.app,

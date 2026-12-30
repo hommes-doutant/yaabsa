@@ -8,6 +8,14 @@
   "@actionClose": {
     "description": "Label for a button in dialogs, sheets, and panels that dismisses the popup or panel"
   },
+  "settingSubtitleFontSize": "Subtitle text size",
+"@settingSubtitleFontSize": {
+  "description": "Label for the subtitle text size setting"
+},
+"settingSubtitleFontSizeDescription": "Adjust the size of subtitles shown in the player",
+"@settingSubtitleFontSizeDescription": {
+  "description": "Helper text explaining the subtitle text size setting"
+},
   "actionSave": "Save",
   "@actionSave": {
     "description": "Label for a button that stores current edits in settings, metadata forms, or an editor"
