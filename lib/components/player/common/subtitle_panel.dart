@@ -13,6 +13,8 @@ import 'package:yaabsa/util/subtitles/subtitle_loader.dart';
 import 'package:yaabsa/features/settings/model/setting_definition.dart';
 import 'package:yaabsa/features/settings/model/setting_definitions.dart';
 
+import '../../../util/subtitles/subtitle_parser.dart';
+
 class SubtitlePanel extends ConsumerWidget {
   const SubtitlePanel({super.key, this.compact = false, this.openContinuousModeOnTap = true});
 
@@ -82,15 +84,14 @@ class SubtitlePanel extends ConsumerWidget {
             return StreamBuilder<PlayerState>(
               stream: audioHandler.playerControlStateStream,
               initialData: audioHandler.playerControlState,
-              builder: (context, stateSnapshot) {
+builder: (context, stateSnapshot) {
                 final state = stateSnapshot.data;
                 final isPlaying = state != null && state.playing && state.processingState == ProcessingState.ready;
                 if (!isPlaying) {
-                  final emptyPanel = PlayerSubtitleEmptyPresentation(compact: compact);
-                  return _wrapPanelForTap(context, emptyPanel);
+                  return const SizedBox.shrink();
                 }
 
-                return StreamBuilder<Duration>(
+return StreamBuilder<Duration>(
                   stream: subtitlePresentationUpdates(
                     positions: audioHandler.subtitlePositionStream,
                     document: document,
@@ -100,10 +101,12 @@ class SubtitlePanel extends ConsumerWidget {
                   initialData: audioHandler.position,
                   builder: (context, positionSnapshot) {
                     final position = positionSnapshot.data ?? Duration.zero;
-                    final cueIndex = document.cueIndexAt(position);
+                    var cueIndex = document.cueIndexAt(position);
                     if (cueIndex < 0) {
-                      final emptyPanel = PlayerSubtitleEmptyPresentation(compact: compact);
-                      return _wrapPanelForTap(context, emptyPanel);
+                      cueIndex = _latestStartedCueIndex(document, position);
+                    }
+                    if (cueIndex < 0) {
+                      return const SizedBox.shrink();
                     }
 
                     final cue = document.cues[cueIndex];
@@ -165,5 +168,27 @@ final panelChild = PlayerSubtitleCuePresentation(
     final hash = normalized.codeUnits.fold<int>(0, (value, unit) => (value * 31 + unit) & 0x7fffffff);
     final colors = <Color>[colorScheme.primary, colorScheme.secondary, colorScheme.tertiary];
     return colors[hash % colors.length];
+  }
+  int _latestStartedCueIndex(ParsedSubtitleDocument document, Duration position) {
+    final cues = document.cues;
+    if (cues.isEmpty || position < cues.first.start) {
+      return -1;
+    }
+
+    var low = 0;
+    var high = cues.length - 1;
+    var result = -1;
+
+    while (low <= high) {
+      final mid = (low + high) >> 1;
+      if (cues[mid].start <= position) {
+        result = mid;
+        low = mid + 1;
+      } else {
+        high = mid - 1;
+      }
+    }
+
+    return result;
   }
 }

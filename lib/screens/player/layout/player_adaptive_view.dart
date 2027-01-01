@@ -1,7 +1,9 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yaabsa/api/routes/abs_api.dart';
 import 'package:yaabsa/components/common/cover_zoom_view.dart';
 import 'package:yaabsa/components/player/common/cover_palette_builder.dart';
@@ -160,28 +162,32 @@ class PlayerAdaptiveView extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(leftPadding, topPadding, rightPadding, bottomPadding),
-      child: Column(
-        children: <Widget>[
-          Flexible(
-            flex: 5,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: maxArtworkSize, maxHeight: maxArtworkSize),
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: _Artwork(api: api, media: media, size: maxArtworkSize, compact: _compactCover),
+      child: _OverlappingSubtitlesLayout(
+        minGap: _minimalistic ? 10 : 16,
+        subtitleGap: _minimalistic ? 6 : 8,
+        top: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Flexible(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxArtworkSize, maxHeight: maxArtworkSize),
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: _Artwork(api: api, media: media, size: maxArtworkSize, compact: _compactCover),
+                ),
               ),
             ),
-          ),
-          SizedBox(height: _minimalistic ? 10 : 16),
-          _MediaDetails(media: media, centered: true, compact: _minimalistic, dense: true),
-          SizedBox(height: _minimalistic ? 10 : 16),
-          _PlaybackPanel(
-            transportMode: transportMode,
-            actions: actions,
-            hasChapters: hasChapters,
-            compact: _minimalistic,
-          ),
-        ],
+            SizedBox(height: _minimalistic ? 10 : 16),
+            _MediaDetails(media: media, centered: true, compact: _minimalistic, dense: true),
+          ],
+        ),
+        controls: _PlaybackPanel(
+          transportMode: transportMode,
+          actions: actions,
+          hasChapters: hasChapters,
+          compact: _minimalistic,
+        ),
+        subtitles: PlayerSubtitlesComponent(compact: context.isMobile),
       ),
     );
   }
@@ -212,24 +218,19 @@ class PlayerAdaptiveView extends StatelessWidget {
             flex: 6,
             child: LayoutBuilder(
               builder: (context, panelConstraints) {
-                final panel = Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    _MediaDetails(media: media, centered: false, compact: true, dense: context.isMobile),
-                    const SizedBox(height: 8),
-                    _PlaybackPanel(
+                return SingleChildScrollView(
+                  child: _OverlappingSubtitlesLayout(
+                    minGap: 8,
+                    subtitleGap: 6,
+                    minHeight: panelConstraints.maxHeight,
+                    top: _MediaDetails(media: media, centered: false, compact: true, dense: context.isMobile),
+                    controls: _PlaybackPanel(
                       transportMode: transportMode,
                       actions: actions,
                       hasChapters: hasChapters,
                       compact: true,
                     ),
-                  ],
-                );
-                return SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: panelConstraints.maxHeight),
-                    child: Align(alignment: Alignment.centerLeft, child: panel),
+                    subtitles: PlayerSubtitlesComponent(compact: context.isMobile),
                   ),
                 );
               },
@@ -243,6 +244,11 @@ class PlayerAdaptiveView extends StatelessWidget {
   Widget _buildMedium(BuildContext context, BoxConstraints constraints) {
     final safePadding = MediaQuery.paddingOf(context);
     final topPadding = safePadding.top;
+    final artworkSize = (constraints.maxWidth * (_compactCover ? 0.28 : 0.34)).clamp(
+      220.0,
+      _compactCover ? 320.0 : 390.0,
+    );
+
     return SingleChildScrollView(
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: constraints.maxHeight),
@@ -268,10 +274,7 @@ class PlayerAdaptiveView extends StatelessWidget {
                       child: _Artwork(
                         api: api,
                         media: media,
-                        size: (constraints.maxWidth * (_compactCover ? 0.28 : 0.34)).clamp(
-                          220.0,
-                          _compactCover ? 320.0 : 390.0,
-                        ),
+                        size: artworkSize,
                         compact: _compactCover,
                       ),
                     ),
@@ -279,18 +282,18 @@ class PlayerAdaptiveView extends StatelessWidget {
                   const SizedBox(width: 44),
                   Expanded(
                     flex: 6,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        _MediaDetails(media: media, centered: false, compact: _minimalistic),
-                        const SizedBox(height: 28),
-                        _PlaybackPanel(
-                          transportMode: transportMode,
-                          actions: actions,
-                          hasChapters: hasChapters,
-                          compact: _minimalistic,
-                        ),
-                      ],
+                    child: _OverlappingSubtitlesLayout(
+                      minGap: 28,
+                      subtitleGap: _minimalistic ? 6 : 8,
+                      minHeight: artworkSize,
+                      top: _MediaDetails(media: media, centered: false, compact: _minimalistic),
+                      controls: _PlaybackPanel(
+                        transportMode: transportMode,
+                        actions: actions,
+                        hasChapters: hasChapters,
+                        compact: _minimalistic,
+                      ),
+                      subtitles: PlayerSubtitlesComponent(compact: context.isMobile),
                     ),
                   ),
                 ],
@@ -305,6 +308,11 @@ class PlayerAdaptiveView extends StatelessWidget {
   Widget _buildExpanded(BuildContext context, BoxConstraints constraints) {
     final safePadding = MediaQuery.paddingOf(context);
     final topPadding = safePadding.top;
+    final artworkSize = (constraints.maxHeight * (_compactCover ? 0.44 : 0.56)).clamp(
+      280.0,
+      _compactCover ? 350.0 : 430.0,
+    );
+
     return SingleChildScrollView(
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: constraints.maxHeight),
@@ -330,10 +338,7 @@ class PlayerAdaptiveView extends StatelessWidget {
                       child: _Artwork(
                         api: api,
                         media: media,
-                        size: (constraints.maxHeight * (_compactCover ? 0.44 : 0.56)).clamp(
-                          280.0,
-                          _compactCover ? 350.0 : 430.0,
-                        ),
+                        size: artworkSize,
                         compact: _compactCover,
                       ),
                     ),
@@ -341,34 +346,34 @@ class PlayerAdaptiveView extends StatelessWidget {
                   const SizedBox(width: 64),
                   Expanded(
                     flex: 7,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        _MediaDetails(media: media, centered: false, compact: _minimalistic),
-                        const SizedBox(height: 30),
-                        _PlaybackPanel(
-                          transportMode: transportMode,
-                          actions: actions,
-                          hasChapters: hasChapters,
-                          compact: _minimalistic,
-                          showActionLabels: false,
-                          actionOverrides: <PlayerActionType, VoidCallback>{
-                            PlayerActionType.bookmarks: () => showDesktopPlayerSidePanel(
+                    child: _OverlappingSubtitlesLayout(
+                      minGap: 30,
+                      subtitleGap: _minimalistic ? 6 : 8,
+                      minHeight: artworkSize,
+                      top: _MediaDetails(media: media, centered: false, compact: _minimalistic),
+                      controls: _PlaybackPanel(
+                        transportMode: transportMode,
+                        actions: actions,
+                        hasChapters: hasChapters,
+                        compact: _minimalistic,
+                        showActionLabels: false,
+                        actionOverrides: <PlayerActionType, VoidCallback>{
+                          PlayerActionType.bookmarks: () => showDesktopPlayerSidePanel(
+                            context,
+                            type: DesktopPlayerPanelType.bookmarks,
+                            media: media,
+                          ),
+                          if (hasChapters)
+                            PlayerActionType.chapter: () => showDesktopPlayerSidePanel(
                               context,
-                              type: DesktopPlayerPanelType.bookmarks,
+                              type: DesktopPlayerPanelType.chapters,
                               media: media,
                             ),
-                            if (hasChapters)
-                              PlayerActionType.chapter: () => showDesktopPlayerSidePanel(
-                                context,
-                                type: DesktopPlayerPanelType.chapters,
-                                media: media,
-                              ),
-                            PlayerActionType.queue: () =>
-                                showDesktopPlayerSidePanel(context, type: DesktopPlayerPanelType.queue, media: media),
-                          },
-                        ),
-                      ],
+                          PlayerActionType.queue: () =>
+                              showDesktopPlayerSidePanel(context, type: DesktopPlayerPanelType.queue, media: media),
+                        },
+                      ),
+                      subtitles: PlayerSubtitlesComponent(compact: context.isMobile),
                     ),
                   ),
                 ],
@@ -457,10 +462,9 @@ class _PlaybackPanel extends StatelessWidget {
     final seekLabelFontSize = isDesktop ? (compact ? 14.0 : 15.0) : (compact ? 12.0 : 13.0);
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        PlayerSubtitlesComponent(compact: context.isMobile),
-        SizedBox(height: compact ? 6 : 8),
         PlayerSeekBarComponent(
           timePlacement: PlayerSeekTimePlacement.below,
           trackHeight: seekTrackHeight,
@@ -482,5 +486,202 @@ class _PlaybackPanel extends StatelessWidget {
         ],
       ],
     );
+  }
+}
+
+enum _OverlappingPanelSlot { top, controls, subtitles }
+
+class _OverlappingPanelParentData extends ContainerBoxParentData<RenderBox> {
+  _OverlappingPanelSlot? slot;
+}
+
+class _OverlappingPanelSlotWidget extends ParentDataWidget<_OverlappingPanelParentData> {
+  const _OverlappingPanelSlotWidget({required this.slot, required super.child});
+
+  final _OverlappingPanelSlot slot;
+
+  @override
+  void applyParentData(RenderObject renderObject) {
+    final parentData = renderObject.parentData! as _OverlappingPanelParentData;
+    if (parentData.slot != slot) {
+      parentData.slot = slot;
+      final targetParent = renderObject.parent;
+      if (targetParent is RenderObject) {
+        targetParent.markNeedsLayout();
+      }
+    }
+  }
+
+  @override
+  Type get debugTypicalAncestorWidgetClass => _OverlappingSubtitlesLayout;
+}
+
+class _OverlappingSubtitlesLayout extends MultiChildRenderObjectWidget {
+  _OverlappingSubtitlesLayout({
+    required Widget top,
+    required Widget controls,
+    required Widget subtitles,
+    required this.minGap,
+    required this.subtitleGap,
+    this.minHeight = 0,
+  }) : super(
+         children: <Widget>[
+           _OverlappingPanelSlotWidget(slot: _OverlappingPanelSlot.top, child: top),
+           _OverlappingPanelSlotWidget(slot: _OverlappingPanelSlot.controls, child: controls),
+           _OverlappingPanelSlotWidget(slot: _OverlappingPanelSlot.subtitles, child: subtitles),
+         ],
+       );
+
+  final double minGap;
+  final double subtitleGap;
+  final double minHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) {
+    return _RenderOverlappingSubtitlesLayout(
+      minGap: minGap,
+      subtitleGap: subtitleGap,
+      minHeight: minHeight,
+    );
+  }
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderOverlappingSubtitlesLayout renderObject) {
+    renderObject
+      ..minGap = minGap
+      ..subtitleGap = subtitleGap
+      ..minHeight = minHeight;
+  }
+}
+
+class _RenderOverlappingSubtitlesLayout extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _OverlappingPanelParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _OverlappingPanelParentData> {
+  _RenderOverlappingSubtitlesLayout({
+    required double minGap,
+    required double subtitleGap,
+    required double minHeight,
+  }) : _minGap = minGap,
+       _subtitleGap = subtitleGap,
+       _minHeight = minHeight;
+
+  double _minGap;
+  set minGap(double value) {
+    if (_minGap == value) return;
+    _minGap = value;
+    markNeedsLayout();
+  }
+
+  double _subtitleGap;
+  set subtitleGap(double value) {
+    if (_subtitleGap == value) return;
+    _subtitleGap = value;
+    markNeedsLayout();
+  }
+
+  double _minHeight;
+  set minHeight(double value) {
+    if (_minHeight == value) return;
+    _minHeight = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _OverlappingPanelParentData) {
+      child.parentData = _OverlappingPanelParentData();
+    }
+  }
+
+  @override
+  void performLayout() {
+    RenderBox? topChild;
+    RenderBox? controlsChild;
+    RenderBox? subtitlesChild;
+
+    var child = firstChild;
+    while (child != null) {
+      final childParentData = child.parentData! as _OverlappingPanelParentData;
+      switch (childParentData.slot) {
+        case _OverlappingPanelSlot.top:
+          topChild = child;
+        case _OverlappingPanelSlot.controls:
+          controlsChild = child;
+        case _OverlappingPanelSlot.subtitles:
+          subtitlesChild = child;
+        case null:
+          break;
+      }
+      child = childParentData.nextSibling;
+    }
+
+    final width = constraints.maxWidth;
+    final hasBoundedHeight = constraints.hasBoundedHeight;
+
+    var controlsSize = Size.zero;
+    if (controlsChild != null) {
+      controlsChild.layout(
+        BoxConstraints(minWidth: width, maxWidth: width, minHeight: 0, maxHeight: constraints.maxHeight),
+        parentUsesSize: true,
+      );
+      controlsSize = controlsChild.size;
+    }
+
+    final maxTopHeight = hasBoundedHeight
+        ? math.max(0.0, constraints.maxHeight - controlsSize.height - _minGap)
+        : double.infinity;
+
+    var topSize = Size.zero;
+    if (topChild != null) {
+      topChild.layout(
+        BoxConstraints(minWidth: width, maxWidth: width, minHeight: 0, maxHeight: maxTopHeight),
+        parentUsesSize: true,
+      );
+      topSize = topChild.size;
+    }
+
+    final naturalHeight = math.max(_minHeight, topSize.height + _minGap + controlsSize.height);
+    final totalHeight = hasBoundedHeight
+        ? constraints.maxHeight
+        : naturalHeight.clamp(constraints.minHeight, constraints.maxHeight);
+
+    final availableAboveControls = math.max(0.0, totalHeight - controlsSize.height - _subtitleGap);
+    final maxSubtitleHeight = math.min(availableAboveControls, math.max(140.0, totalHeight * 0.45));
+
+    var subtitlesSize = Size.zero;
+    if (subtitlesChild != null) {
+      subtitlesChild.layout(
+        BoxConstraints(minWidth: width, maxWidth: width, minHeight: 0, maxHeight: maxSubtitleHeight),
+        parentUsesSize: true,
+      );
+      subtitlesSize = subtitlesChild.size;
+    }
+
+    if (topChild != null) {
+      (topChild.parentData! as _OverlappingPanelParentData).offset = Offset.zero;
+    }
+
+    final controlsY = math.max(0.0, totalHeight - controlsSize.height);
+    if (controlsChild != null) {
+      (controlsChild.parentData! as _OverlappingPanelParentData).offset = Offset(0, controlsY);
+    }
+
+    if (subtitlesChild != null) {
+      final subtitlesY = math.max(0.0, controlsY - _subtitleGap - subtitlesSize.height);
+      (subtitlesChild.parentData! as _OverlappingPanelParentData).offset = Offset(0, subtitlesY);
+    }
+
+    size = constraints.constrain(Size(width, totalHeight));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    defaultPaint(context, offset);
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    return defaultHitTestChildren(result, position: position);
   }
 }
